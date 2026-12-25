@@ -1,0 +1,45 @@
+@model TeknikServis.Entities.DTOs.RegisterDto
+@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<div class="row justify-content-center mt-4" data-aos="fade-up">
+    <div class="col-md-6">
+        <div class="card shadow-lg border-0 rounded-4 p-4">
+            <h3 class="text-center fw-bold mb-4 text-succes">Yeni Hesap Oluştur</h3>
+            <form asp-action="Register" method="post" novalidate>
+            <div class="mb-3">
+                <label class="form-label">Ad Soyad</label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">E-posta</label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Şifre</label>
+                <input asp-for="Password" type="password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger small"></span> 
+            </div>
+            <div class="form-check mb2">
+                <input asp-for="IsPrivacyPolicyAccepted" class="form-check-input" />
+                <label class="form-check-label">Gizlilik Politikasını okudum ve onaylıyorum.</label>
+                <span asp-validation-for="IsPrivacyPolicyAccepted" class="text-danger d-block small"></span>
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="IsTermsAccepted" class="form-check-input" />
+                <label class="form-check-label">Kullanım şartlarını okudum ve kabul ediyorum.</label>
+                <span asp-validation-for="IsTermsAccepted" class="text-danger d-block snall"></span>
+            </div>
+            <button type="submit" class="btn btn-succes w-100 py-2 fw-semibold">Kayıt Ol</button>
+        </form>
+        </div>
+    </div>
+</div>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert-danger mt-3 text-center">@TempData["ErrorMessage"]</div>
+}

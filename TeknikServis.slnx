@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="TeknikServis.Business/TeknikServis.Business.csproj" />
+  <Project Path="TeknikServis.DataAccess/TeknikServis.DataAccess.csproj" />
+  <Project Path="TeknikServis.Entities/TeknikServis.Entities.csproj" />
+  <Project Path="TeknikServis.Tests/TeknikServis.Tests.csproj" />
+  <Project Path="TeknikServis.WebAPI/TeknikServis.WebAPI.csproj" />
+  <Project Path="TeknikServis.WebUI/TeknikServis.WebUI.csproj" />
+</Solution>

@@ -1,0 +1,142 @@
+﻿@model List<TeknikServis.Entities.Ticket>
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+    var token = Context.Session.GetString("JwtToken");
+    var parts = ViewBag.SpareParts as List<TeknikServis.Entities.SparePart> ?? new();
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-primary">Akıllı Teknik Servis — ERP Yönetim Paneli</h2>
+        @if (!string.IsNullOrEmpty(token))
+        {
+            <span class="badge bg-success px-3 py-2">JWT Güvenli Oturum Aktif</span>
+        }
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <strong>Başarılı:</strong> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>Hata:</strong> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (string.IsNullOrEmpty(token))
+    {
+        <div class="card shadow-sm p-5 text-center rounded-4">
+            <h4>Sisteme Erişmek İçin Oturum Açın</h4>
+            <p class="text-muted">Arıza kayıtları, cihaz takibi ve yedek parça stok yönetimi için giriş yapmalısınız.</p>
+            <div>
+                <a href="/Account/Login" class="btn btn-primary px-4 me-2">Giriş Yap</a>
+                <a href="/Account/Register" class="btn btn-outline-success px-4">Kayıt Ol</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3 mb-4">
+            <div class="col-md-3"><div class="card border-0 shadow-sm bg-primary text-white p-3 rounded-4"><h6>Toplam Arıza</h6><h2 class="fw-bold mb-0">@Model.Count</h2></div></div>
+            <div class="col-md-3"><div class="card border-0 shadow-sm bg-warning text-dark p-3 rounded-4"><h6>Bekleyen / Parça Bekleyen</h6><h2 class="fw-bold mb-0">@Model.Count(t => t.Status != "Completed")</h2></div></div>
+            <div class="col-md-3"><div class="card border-0 shadow-sm bg-success text-white p-3 rounded-4"><h6>Tamamlanan</h6><h2 class="fw-bold mb-0">@Model.Count(t => t.Status == "Completed")</h2></div></div>
+            <div class="col-md-3"><div class="card border-0 shadow-sm bg-dark text-white p-3 rounded-4"><h6>Stoktaki Parça Çeşidi</h6><h2 class="fw-bold mb-0">@parts.Count</h2></div></div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <h5 class="fw-bold text-primary mb-3">+ Yeni Cihaz & Arıza Kaydı Aç</h5>
+                    <form action="/Home/AddDeviceAndTicket" method="post">
+                        <div class="row g-2 mb-2">
+                            <div class="col"><input name="brand" class="form-control" placeholder="Marka (örn. Asus)" required /></div>
+                            <div class="col"><input name="model" class="form-control" placeholder="Model (örn. TUF)" required /></div>
+                            <div class="col"><input name="serialNumber" class="form-control" placeholder="Seri No" required /></div>
+                        </div>
+                        <div class="mb-2"><input name="problemDescription" class="form-control" placeholder="Arıza Açıklaması (En az 10 karakter)" required /></div>
+                        <button type="submit" class="btn btn-primary w-100">Arıza Kaydı Oluştur</button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <h5 class="fw-bold text-success mb-3">+ Depoya Yedek Parça Ekle</h5>
+                    <form action="/Home/AddPart" method="post">
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-6"><input name="PartName" class="form-control" placeholder="Parça Adı (örn. 16GB RAM)" required /></div>
+                            <div class="col-md-6"><input name="PartCode" class="form-control" placeholder="Parça Kodu (örn. RAM-16)" required /></div>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col"><input name="StockQuantity" type="number" class="form-control" placeholder="Stok Adedi" required /></div>
+                            <div class="col"><input name="UnitPrice" type="number" step="0.01" class="form-control" placeholder="Birim Fiyat (₺)" required /></div>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Stoğa Ekle</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+            <h5 class="fw-bold mb-3">Arıza Kayıtları & Onarım İşlemleri</h5>
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr><th>#ID</th><th>Cihaz</th><th>Arıza</th><th>Durum</th><th>Ücret</th><th>İşlem</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><strong>#@item.Id</strong></td>
+                            <td>@item.Device?.Brand @item.Device?.Model</td>
+                            <td>@item.ProblemDescription</td>
+                            <td><span class="badge @(item.Status == "Completed" ? "bg-success" : "bg-warning text-dark")">@item.Status</span></td>
+                            <td>@item.ServiceFee ₺</td>
+                            <td>
+                                @if (item.Status != "Completed")
+                                {
+                                    <form action="/Home/CompleteTicket" method="post" class="d-flex gap-1">
+                                        <input type="hidden" name="ticketId" value="@item.Id" />
+                                        <select name="sparePartId" class="form-select form-select-sm" style="width:140px;">
+                                            <option value="0">Parçasız</option>
+                                            @foreach (var p in parts)
+                                            {
+                                                <option value="@p.Id">@p.PartName (@p.StockQuantity)</option>
+                                            }
+                                        </select>
+                                        <input name="serviceFee" type="number" class="form-control form-control-sm" style="width:90px;" placeholder="Ücret" required />
+                                        <button type="submit" class="btn btn-sm btn-success">Tamamla</button>
+                                    </form>
+                                }
+                                else { <span class="text-success small fw-bold">Teslime Hazır</span> }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-3">
+            <h5 class="fw-bold mb-3">Depo Yedek Parça Stok Durumu</h5>
+            <table class="table table-sm table-striped">
+                <thead><tr><th>Kod</th><th>Parça Adı</th><th>Kalan Stok</th><th>Birim Fiyat</th></tr></thead>
+                <tbody>
+                    @foreach (var p in parts)
+                    {
+                        <tr>
+                            <td>@p.PartCode</td>
+                            <td>@p.PartName</td>
+                            <td><span class="badge @(p.StockQuantity > 0 ? "bg-primary" : "bg-danger")">@p.StockQuantity Adet</span></td>
+                            <td>@p.UnitPrice ₺</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

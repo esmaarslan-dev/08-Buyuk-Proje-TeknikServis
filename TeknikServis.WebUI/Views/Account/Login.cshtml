@@ -1,0 +1,28 @@
+
+@model TeknikServis.Entities.DTOs.LoginDto
+@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<div class="row justify-content-center mt-5" data-aos="fade-up">
+    <div class="col-md-5">
+        <div class="card shadow-lg border-0 rounded-4 p-4">
+            <h3 class="text-center fw-bold mb-4 text-primary">Teknik Servis Giriş</h3>
+            <form action="/Account/Login" method="post">
+                <div class="mb-3">
+                    <label class="form-label">E-Posta Adresi</label>
+                    <input type="email" name="Email" value="@Model?.Email" class="form-control" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Şifre</label>
+                    <input type="password" name="Password" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Giriş Yap</button>
+            </form>
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger mt-3 text-center">@TempData["ErrorMessage"]</div>
+            }
+        </div>
+    </div>
+</div>
